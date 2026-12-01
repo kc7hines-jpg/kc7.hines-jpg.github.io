@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#070b1e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -44,19 +44,19 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-top: max(14px, env(safe-area-inset-top));
-      padding-bottom: max(18px, env(safe-area-inset-bottom));
       padding-left: 14px;
       padding-right: 14px;
     }
 
-    /* Main Single-Column App Container */
+    /* Main Single-Column App Container with iOS Safe-Area Padding */
     .app {
       width: 100%;
       max-width: 430px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(22px, env(safe-area-inset-bottom));
     }
 
     /* 1. Header */
@@ -136,7 +136,7 @@
       margin-top: 3px;
     }
 
-    /* Shared Opaque Card Surface (No backdrop-filter) */
+    /* Shared Opaque Card Surface (Zero backdrop-filter for crisp iOS rendering) */
     .card {
       background-color: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -381,11 +381,10 @@
       stroke-width: 2;
     }
 
-    /* 5. Controls */
+    /* 5. Controls with Safe Spacing Above Secondary Utilities */
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 8px;
     }
 
     .btn {
@@ -403,8 +402,8 @@
 
     .btn-primary {
       width: 100%;
-      padding: 15px 14px;
-      font-size: 1.02rem;
+      padding: 16px 14px;
+      font-size: 1.04rem;
       color: #ffffff;
       background: linear-gradient(135deg, #38bdf8, #2563eb);
     }
@@ -436,26 +435,105 @@
       50% { box-shadow: 0 0 0 7px rgba(244, 114, 182, 0); }
     }
 
+    /* Generous vertical separation + subtle divider before Cancel / Reset & Test Chimes */
+    .utility-section {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid #1e2a55;
+    }
+
     .secondary-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .btn-secondary {
-      padding: 11px 10px;
-      font-size: 0.9rem;
-      background-color: var(--card-bg);
-      border: 1px solid var(--card-border);
-      color: #e2e8f0;
+    .btn-cancel {
+      padding: 10px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 12px;
+      background-color: #0e1530;
+      border: 1px solid #22305e;
+      color: #94a3b8;
     }
 
     .btn-test {
-      padding: 11px 10px;
+      padding: 10px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 12px;
+      background-color: #1c1330;
+      border: 1px solid #4a2757;
+      color: #d8b4fe;
+    }
+
+    /* 6. Custom In-App Confirmation Modal (Opaque, No backdrop-filter) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 7, 18, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background-color: #121a3d;
+      border: 1.5px solid #2d4080;
+      border-radius: 20px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
       font-size: 0.9rem;
-      background-color: #2b1536;
-      border: 1px solid #7e336e;
-      color: #fbcfe8;
+      line-height: 1.45;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-modal-keep {
+      width: 100%;
+      padding: 14px 14px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+    }
+
+    .btn-modal-restart {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      border-radius: 14px;
+      background-color: #3b1723;
+      border: 1.5px solid #9f2d47;
+      color: #fecdd3;
     }
   </style>
 </head>
@@ -566,12 +644,28 @@
     <!-- 5. Manual Tap-to-Confirm Controls -->
     <section class="controls">
       <button id="primaryBtn" class="btn btn-primary" type="button">🚀 Start Brushing</button>
-      <div class="secondary-row">
-        <button id="resetBtn" class="btn btn-secondary" type="button">↺ Reset</button>
-        <button id="testSoundBtn" class="btn btn-test" type="button">🎵 Test Chimes</button>
+
+      <!-- Separated Secondary Utility Row -->
+      <div class="utility-section">
+        <div class="secondary-row">
+          <button id="resetBtn" class="btn btn-cancel" type="button">↺ Cancel / Reset</button>
+          <button id="testSoundBtn" class="btn btn-test" type="button">🎵 Test Chimes</button>
+        </div>
       </div>
     </section>
   </main>
+
+  <!-- 6. Custom In-App Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle" class="modal-title">Restart Mission?</h2>
+      <p class="modal-body">Your brushing progress will be reset to 02:00.</p>
+      <div class="modal-actions">
+        <button id="keepGoingBtn" class="btn btn-modal-keep" type="button">Keep Going</button>
+        <button id="confirmRestartBtn" class="btn btn-modal-restart" type="button">Yes, Restart</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // 8 Brushing Intervals of 15 Seconds = 120 Seconds Total
@@ -586,12 +680,13 @@
       { zone: "Lower Right Inside",  pauseAfter: "finish" }  // 1:45 -> 2:00
     ];
 
-    let elapsedBrush = 0;   // 0 to 120
+    let elapsedBrush = 0;            // 0 to 120 seconds
     let isRunning = false;
-    let pauseMode = null;   // null | "switch" | "spit"
+    let pauseMode = null;            // null | "switch" | "spit"
     let soundOn = true;
     let timerId = null;
     let audioCtx = null;
+    let wasRunningBeforeModal = false;
 
     // DOM Elements
     const soundToggle = document.getElementById("soundToggle");
@@ -607,9 +702,12 @@
     const primaryBtn = document.getElementById("primaryBtn");
     const resetBtn = document.getElementById("resetBtn");
     const testSoundBtn = document.getElementById("testSoundBtn");
+    const confirmModal = document.getElementById("confirmModal");
+    const keepGoingBtn = document.getElementById("keepGoingBtn");
+    const confirmRestartBtn = document.getElementById("confirmRestartBtn");
     const segEls = Array.from({ length: 8 }, (_, i) => document.getElementById("seg" + i));
 
-    // --- Simple, Proven Web Audio API Sound Engine ---
+    // --- Straightforward Web Audio API Sound Engine ---
     function ensureAudio() {
       try {
         if (!audioCtx) {
@@ -758,7 +856,7 @@
         rocketMarker.classList.add("hovering");
         zoneChip.textContent = "Next Up";
         zoneChip.classList.add("next");
-        primaryBtn.textContent = "🔄 Switched Sides — Tap When Ready!";
+        primaryBtn.textContent = "⏭️ Switched Sides — Tap When Ready!";
         primaryBtn.classList.add("mode-switch");
       } else if (pauseMode === "spit") {
         statusBanner.classList.add("spit");
@@ -785,7 +883,7 @@
           ? "Switch sides every 15s • Spit in sink every 30s"
           : "Next up: " + current.zone;
         zoneChip.textContent = elapsedBrush === 0 ? "Start" : "Paused";
-        primaryBtn.textContent = elapsedBrush === 0 ? "🚀 Start Brushing" : "▶️ Resume Brushing";
+        primaryBtn.textContent = elapsedBrush === 0 ? "🚀 Start Brushing" : "▶️ Continue";
       }
     }
 
@@ -816,6 +914,38 @@
       }
 
       updateUI();
+    }
+
+    // --- Reset & Confirmation Modal Helpers ---
+    function performFullReset() {
+      isRunning = false;
+      wasRunningBeforeModal = false;
+      clearInterval(timerId);
+      elapsedBrush = 0;
+      pauseMode = null;
+      confirmModal.classList.remove("open");
+      updateUI();
+    }
+
+    function openCancelModal() {
+      wasRunningBeforeModal = isRunning;
+      if (isRunning) {
+        isRunning = false;
+        clearInterval(timerId);
+        updateUI();
+      }
+      confirmModal.classList.add("open");
+    }
+
+    function closeModalAndResume() {
+      confirmModal.classList.remove("open");
+      if (wasRunningBeforeModal && !pauseMode && elapsedBrush < 120) {
+        isRunning = true;
+        clearInterval(timerId);
+        timerId = setInterval(tick, 1000);
+        updateUI();
+      }
+      wasRunningBeforeModal = false;
     }
 
     // --- Event Listeners ---
@@ -853,11 +983,27 @@
     });
 
     resetBtn.addEventListener("click", () => {
-      isRunning = false;
-      clearInterval(timerId);
-      elapsedBrush = 0;
-      pauseMode = null;
-      updateUI();
+      const sessionInProgress = elapsedBrush > 0 || isRunning || pauseMode !== null;
+      if (sessionInProgress) {
+        openCancelModal();
+      } else {
+        performFullReset();
+      }
+    });
+
+    keepGoingBtn.addEventListener("click", () => {
+      closeModalAndResume();
+    });
+
+    confirmRestartBtn.addEventListener("click", () => {
+      performFullReset();
+    });
+
+    // Tapping outside the modal card acts as "Keep Going"
+    confirmModal.addEventListener("click", (e) => {
+      if (e.target === confirmModal) {
+        closeModalAndResume();
+      }
     });
 
     soundToggle.addEventListener("click", () => {
